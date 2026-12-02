@@ -3,10 +3,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createTheme } from "@mui/material/styles";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { useSnackbar } from "notistack";
+import { saveToken } from "../../../utility/common";
+import { signup } from "../../../services/auth/auth";
 
 const defaultTheme = createTheme();
 
 const Signup = () => {
+    const { enqueueSnackbar } = useSnackbar();
     const[formData, setFormData] = useState({
         email: '',
         password: '',
@@ -28,8 +32,23 @@ const Signup = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        console.log(formData);
-        setLoading(false);
+        try {
+            const response = await signup(formData);
+            if (response.status === 201) {
+                const responseData = response.data;
+                saveToken(responseData.token);
+                navigate("/dashboard");
+                enqueueSnackbar(`Bem vindo ${responseData.name}`, { variant: 'success', autoHideDuration: 5000 });
+            }
+        } catch (error) {
+            if (error.response && error.response.status === 409) {
+                enqueueSnackbar("Usuário já existe!", { variant: "error", autoHideDuration: 5000 });
+            } else {
+                enqueueSnackbar("O cadastro falhou!", { variant: "error", autoHideDuration: 5000 });
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (

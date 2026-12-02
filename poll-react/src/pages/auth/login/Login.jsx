@@ -3,10 +3,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createTheme } from "@mui/material/styles";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { login } from "../../../services/auth/auth";
+import { useSnackbar } from "notistack";
+import { saveToken } from "../../../utility/common";
 
 const defaultTheme = createTheme();
 
 const Login = () => {
+    const { enqueueSnackbar } = useSnackbar();
     const[formData, setFormData] = useState({
         email: '',
         password: ''
@@ -24,12 +28,22 @@ const Login = () => {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        console.log(formData);
-        setLoading(false);
-    };
-
+            e.preventDefault();
+            setLoading(true);
+            try {
+                const response = await login(formData);
+                if (response.status === 200) {
+                    const responseData = response.data;
+                    saveToken(responseData.token);
+                    navigate("/dashboard");
+                    enqueueSnackbar(`Bem vindo ${responseData.name}`, { variant: 'success', autoHideDuration: 5000 });
+                }
+            } catch (error) {
+                    enqueueSnackbar("Login falhou!", { variant: "error", autoHideDuration: 5000 });
+            } finally {
+                setLoading(false);
+            }
+        };
     return (
         <>
             <ThemeProvider theme={defaultTheme}>
