@@ -1,8 +1,35 @@
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from "@mui/material"; 
 import MenuIcon from "@mui/icons-material/Menu";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { isTokenValid, removeToken } from "../../utility/common";
 
 const Header = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
+
+    const handleSignOut = () => {
+        navigate("/login");
+        removeToken();
+    };
+
+    useEffect(() => {
+        const isLoggedIn = isTokenValid();
+        setIsUserLoggedIn(isLoggedIn);
+    }, [location]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (!isTokenValid()) {
+                setIsUserLoggedIn(false);
+                handleSignOut();
+            }
+        }, 1800000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <>
         <Box sx={{ flexGrow: 1}}>
@@ -14,8 +41,19 @@ const Header = () => {
                     <Typography variant="h6" component="div" sx={{ flexGrow: 1}}>
                         Polling App
                     </Typography>
-                    <Button component={Link} to="/login" color="inherit">Login</Button>
-                    <Button component={Link} to="/register" color="inherit">Register</Button>
+                    {isUserLoggedIn ? (
+                        <>
+                            <Button component={Link} to="/dashboard" color="inherit">Dashboard</Button>
+                            <Button component={Link} to="/poll/create" color="inherit">Postar Enquete</Button>
+                            <Button component={Link} to="/my-polls" color="inherit">Minhas Enquetes</Button>
+                            <Button color="inherit" onClick={handleSignOut}>Sair</Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button component={Link} to="/login" color="inherit">Login</Button>
+                            <Button component={Link} to="/register" color="inherit">Register</Button>
+                        </>
+                    )}
                 </Toolbar>
             </AppBar>
         </Box>

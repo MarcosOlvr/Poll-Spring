@@ -34,7 +34,7 @@ const Login = () => {
                 const response = await login(formData);
                 if (response.status === 200) {
                     const responseData = response.data;
-                    saveToken(responseData.token);
+                    saveToken(responseData.jwtToken);
                     navigate("/dashboard");
                     enqueueSnackbar(`Bem vindo ${responseData.name}`, { variant: 'success', autoHideDuration: 5000 });
                 }
@@ -55,7 +55,7 @@ const Login = () => {
                         </Avatar>
 
                         <Typography component="h1" variant="h5">
-                            Sign in
+                            Entrar
                         </Typography>
                         <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
                             <TextField 
@@ -79,7 +79,6 @@ const Login = () => {
                                 label="Senha"
                                 type="password" 
                                 autoComplete="current-password" 
-                                autoFocus 
                                 value={formData.password} 
                                 onChange={handleInputChange}
                             />
