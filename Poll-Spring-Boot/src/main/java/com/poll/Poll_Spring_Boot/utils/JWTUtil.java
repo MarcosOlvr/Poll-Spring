@@ -61,7 +61,7 @@ public class JWTUtil {
         return Jwts.builder().setClaims(extraClaims)
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis()))
+                .setExpiration(new Date(System.currentTimeMillis() + 1800000))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
